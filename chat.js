@@ -1,3 +1,8 @@
+const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
+const SUPABASE_KEY = 'TA-CLE-PUBLIQUE';
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let pseudo = localStorage.getItem('pseudo');
 if (!pseudo) {
   pseudo = prompt('Choisis ton pseudo :') || 'Joueur';
@@ -7,13 +12,44 @@ if (!pseudo) {
 const boite = document.getElementById('messages');
 const formulaire = document.getElementById('form');
 const champ = document.getElementById('champ');
-let stock = '';
+let salonActuel = '';
+let canal = null;
 let messages = [];
 
-function ouvrirSalon(cle) {
-  stock = 'chat_' + cle;
-  messages = JSON.parse(localStorage.getItem(stock) || '[]');
+async function ouvrirSalon(salon) {
+  salonActuel = salon;
+
+  if (canal) {
+    await client.removeChannel(canal);
+  }
+
+  const { data, error } = await client
+    .from('messages')
+    .select('*')
+    .eq('salon', salon)
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error(error);
+    boite.textContent = 'Erreur de connexion au chat.';
+    return;
+  }
+
+  messages = data.reverse();
   afficher();
+
+  canal = client
+    .channel('salon-' + salon)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: 'salon=eq.' + salon },
+      payload => {
+        messages.push(payload.new);
+        afficher();
+      }
+    )
+    .subscribe();
 }
 
 function afficher() {
@@ -31,12 +67,13 @@ function afficher() {
   boite.scrollTop = boite.scrollHeight;
 }
 
-formulaire.addEventListener('submit', e => {
+formulaire.addEventListener('submit', async e => {
   e.preventDefault();
   const texte = champ.value.trim();
   if (!texte) return;
-  messages.push({ auteur: pseudo, texte });
-  localStorage.setItem(stock, JSON.stringify(messages.slice(-100)));
   champ.value = '';
-  afficher();
+  const { error } = await client
+    .from('messages')
+    .insert({ salon: salonActuel, auteur: pseudo, texte });
+  if (error) console.error(error);
 });
