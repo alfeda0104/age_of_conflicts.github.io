@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carte - Age of Conflicts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="menu">
+    <div class="logo">AGE OF CONFLICTS</div>
+    <a href="index.html">🏰 Accueil</a>
+    <a href="chat.html">💬 Chat général</a>
+    <a href="prive.html">🔒 Chat privé</a>
+    <a href="ressources.html">⚒️ Ressources</a>
+    <a href="carte.html" class="actif">🗺️ Carte</a>
+  </nav>
+
+  <main class="contenu page">
+    <h1 class="titre-page">Carte du monde</h1>
+    <p class="sous-titre">Clique sur une case pour conquérir un territoire.</p>
+
+    <div class="panneau">
+      <p class="info-carte">Territoires conquis : <span id="compteur">0</span></p>
+      <div class="carte-grille" id="carte"></div>
+    </div>
+  </main>
+
+  <script>
+    const TAILLE = 100;
+    let conquis = [];
+    try {
+      conquis = JSON.parse(localStorage.getItem('territoires')) || [];
+    } catch (e) {}
+
+    const carte = document.getElementById('carte');
+
+    for (let i = 0; i < TAILLE; i++) {
+      const bouton = document.createElement('button');
+      bouton.className = 'case' + (conquis.includes(i) ? ' conquis' : '');
+      bouton.title = 'Territoire ' + (i + 1);
+      bouton.addEventListener('click', () => {
+        if (conquis.includes(i)) {
+          conquis = conquis.filter(n => n !== i);
+        } else {
+          conquis.push(i);
+        }
+        bouton.classList.toggle('conquis');
+        localStorage.setItem('territoires', JSON.stringify(conquis));
+        compter();
+      });
+      carte.appendChild(bouton);
+    }
+
+    function compter() {
+      document.getElementById('compteur').textContent = conquis.length;
+    }
+    compter();
+  </script>
+</body>
+</html>
