@@ -1,54 +1,87 @@
-/* Réglages généraux */
-body {
-  font-family: Castellar;
-  background-color: #f4f4f9;
-  color: #333;
+* {
   margin: 0;
-  padding: 20px;
-  line-height: 1.6;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* Titres */
-h1 {
-  color: #2c3e50;
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  color: #e8dcc0;
+  background:
+    radial-gradient(ellipse at center, rgba(120, 30, 20, 0.35) 0%, transparent 60%),
+    radial-gradient(ellipse at top, #1b2433 0%, #0a0d14 70%);
+  background-attachment: fixed;
+  overflow: hidden;
 }
 
-h2 {
-  color: #3498db;
+/* Effet de vignettage sur les bords */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.7) 100%);
+  pointer-events: none;
 }
 
-/* Paragraphes */
-p {
-  font-size: 18px;
+.hero {
+  position: relative;
+  padding: 20px;
+  animation: apparition 1.8s ease-out both;
 }
 
-/* Liens */
-a {
-  color: #e74c3c;
-  text-decoration: none;
+/* Titre en Castellar (ou Cinzel si Castellar n'est pas installée) */
+.titre {
+  font-family: 'Castellar', 'Cinzel', 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 8vw, 5.5rem);
+  letter-spacing: 0.12em;
+  background: linear-gradient(180deg, #fff1b8 0%, #d4a63a 50%, #8a6416 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
 }
 
-a:hover {
-  text-decoration: underline;
+/* Séparateur décoratif */
+.separateur {
+  position: relative;
+  width: min(420px, 70%);
+  height: 1px;
+  margin: 30px auto;
+  background: linear-gradient(90deg, transparent, #d4a63a, transparent);
 }
 
-/* Images */
-img {
-  max-width: 100%;
-  border-radius: 10px;
+.losange {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #d4a63a;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 14px rgba(212, 166, 58, 0.8);
 }
 
-/* Boutons */
-button {
-  background-color: #3498db;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
+.description {
+  font-family: 'Lato', 'Segoe UI', sans-serif;
+  font-weight: 300;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  letter-spacing: 0.08em;
+  color: #cfc3a6;
 }
 
-button:hover {
-  background-color: #2980b9;
+/* Animation d'entrée */
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
