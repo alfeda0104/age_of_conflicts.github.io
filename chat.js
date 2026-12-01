@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
-const SUPABASE_KEY = 'TA-CLE-PUBLIQUE';
+const SUPABASE_URL = 'https://abcdxyz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_...';
 
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
