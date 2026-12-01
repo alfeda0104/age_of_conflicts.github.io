@@ -1,3 +1,15 @@
+:root {
+  --violet-nuit: #120826;
+  --violet-profond: #2a1055;
+  --violet: #6a2fb8;
+  --violet-clair: #a97bff;
+  --magenta: #e040a0;
+  --cyan: #4fd1ff;
+  --or: #f2c14e;
+  --or-clair: #fff0b3;
+  --texte: #e9ddff;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -10,20 +22,21 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #e8dcc0;
-  background:
-    radial-gradient(ellipse at center, rgba(120, 30, 20, 0.35) 0%, transparent 60%),
-    radial-gradient(ellipse at top, #1b2433 0%, #0a0d14 70%);
-  background-attachment: fixed;
+  color: var(--texte);
   overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(224, 64, 160, 0.35) 0%, transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(79, 209, 255, 0.22) 0%, transparent 45%),
+    radial-gradient(ellipse at center, var(--violet-profond) 0%, var(--violet-nuit) 75%);
+  background-attachment: fixed;
 }
 
-/* Effet de vignettage sur les bords */
+/* Vignettage sur les bords */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.7) 100%);
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(5, 0, 15, 0.75) 100%);
   pointer-events: none;
 }
 
@@ -39,31 +52,35 @@ body::before {
   font-weight: 700;
   font-size: clamp(2rem, 8vw, 5.5rem);
   letter-spacing: 0.12em;
-  background: linear-gradient(180deg, #fff1b8 0%, #d4a63a 50%, #8a6416 100%);
+  background: linear-gradient(180deg, var(--or-clair) 0%, var(--or) 55%, #b9831a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+  filter:
+    drop-shadow(0 0 18px rgba(169, 123, 255, 0.6))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
 }
 
 /* Séparateur décoratif */
 .separateur {
   position: relative;
   width: min(420px, 70%);
-  height: 1px;
+  height: 2px;
   margin: 30px auto;
-  background: linear-gradient(90deg, transparent, #d4a63a, transparent);
+  background: linear-gradient(90deg, transparent, var(--magenta), var(--or), var(--cyan), transparent);
 }
 
 .losange {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12px;
-  height: 12px;
-  background: #d4a63a;
+  width: 14px;
+  height: 14px;
+  background: var(--or);
   transform: translate(-50%, -50%) rotate(45deg);
-  box-shadow: 0 0 14px rgba(212, 166, 58, 0.8);
+  box-shadow:
+    0 0 12px var(--or),
+    0 0 28px var(--violet-clair);
 }
 
 .description {
@@ -71,7 +88,8 @@ body::before {
   font-weight: 300;
   font-size: clamp(1rem, 2.5vw, 1.5rem);
   letter-spacing: 0.08em;
-  color: #cfc3a6;
+  color: var(--violet-clair);
+  text-shadow: 0 0 14px rgba(106, 47, 184, 0.9);
 }
 
 /* Animation d'entrée */
