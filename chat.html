@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat général - Age of Conflicts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="menu">
+    <div class="logo">AGE OF CONFLICTS</div>
+    <a href="index.html">🏰 Accueil</a>
+    <a href="chat.html" class="actif">💬 Chat général</a>
+    <a href="prive.html">🔒 Chat privé</a>
+    <a href="ressources.html">⚒️ Ressources</a>
+    <a href="carte.html">🗺️ Carte</a>
+  </nav>
+
+  <main class="contenu page">
+    <h1 class="titre-page">Chat général</h1>
+    <p class="sous-titre">Discute avec tous les joueurs.</p>
+
+    <div class="panneau">
+      <div class="messages" id="messages"></div>
+      <form class="form-chat" id="form">
+        <input type="text" id="champ" placeholder="Écris ton message..." autocomplete="off">
+        <button type="submit">Envoyer</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="chat.js"></script>
+  <script>ouvrirSalon('general');</script>
+</body>
+</html>
