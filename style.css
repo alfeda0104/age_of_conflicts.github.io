@@ -1,1 +1,54 @@
+/* Réglages généraux */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f9;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+  line-height: 1.6;
+}
 
+/* Titres */
+h1 {
+  color: #2c3e50;
+  text-align: center;
+}
+
+h2 {
+  color: #3498db;
+}
+
+/* Paragraphes */
+p {
+  font-size: 18px;
+}
+
+/* Liens */
+a {
+  color: #e74c3c;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Images */
+img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+/* Boutons */
+button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #2980b9;
+}
