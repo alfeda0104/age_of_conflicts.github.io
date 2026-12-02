@@ -2,31 +2,294 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Age of Conflicts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Age of Conflicts — Jeu de grande stratégie géopolitique multijoueur gratuit en temps réel. Contrôlez un pays, gérez énergie, nourriture et matériaux, menez vos guerres et négociez en direct.">
+  <title>Age of Conflicts — Grande Stratégie Multijoueur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- ===== BARRE HUD SUPÉRIEURE ===== -->
+  <header id="top-hud" class="top-hud hud-dimmed">
+    <div class="hud-nation">
+      <span id="hud-color-bar" class="hud-color-bar"></span>
+      <span id="hud-flag" class="hud-flag">🌍</span>
+      <div class="hud-nation-text">
+        <h1 id="hud-country-name" class="hud-title">Age of Conflicts</h1>
+        <span id="hud-player-name" class="hud-subtitle">Connexion...</span>
+      </div>
+    </div>
 
-  <nav class="menu">
-    <div class="logo">AGE OF CONFLICTS</div>
-    <a href="index.html" class="actif">🏰 Accueil</a>
-    <a href="chat.html">💬 Chat général</a>
-    <a href="prive.html">🔒 Chat privé</a>
-    <a href="ressources.html">⚒️ Ressources</a>
-    <a href="carte.html">🗺️ Carte</a>
-  </nav>
+    <div class="hud-resources" aria-label="Ressources nationales">
+      <div class="hud-res-item" title="Énergie — Alimente les usines, l’armée et les offensives">
+        <span class="res-icon">⚡</span>
+        <div class="res-values">
+          <strong id="res-energy">0</strong>
+          <span id="rate-energy" class="hud-rate pos">+0/m</span>
+        </div>
+      </div>
+      <div class="hud-res-item" title="Nourriture — Entretien des troupes et recrutement">
+        <span class="res-icon">🌾</span>
+        <div class="res-values">
+          <strong id="res-food">0</strong>
+          <span id="rate-food" class="hud-rate pos">+0/m</span>
+        </div>
+      </div>
+      <div class="hud-res-item" title="Matériaux — Construction de bâtiments, forteresses et troupes">
+        <span class="res-icon">🧱</span>
+        <div class="res-values">
+          <strong id="res-materials">0</strong>
+          <span id="rate-materials" class="hud-rate pos">+0/m</span>
+        </div>
+      </div>
+      <div class="hud-res-item" title="Or — Trésorerie nationale et recrutement">
+        <span class="res-icon">💰</span>
+        <div class="res-values">
+          <strong id="res-gold">0</strong>
+          <span id="rate-gold" class="hud-rate pos">+0/m</span>
+        </div>
+      </div>
+      <div class="hud-res-item hud-res-military" title="Effectifs militaires totaux et territoires contrôlés">
+        <span class="res-icon">🪖</span>
+        <div class="res-values">
+          <strong id="res-troops">0</strong>
+          <span id="res-territories" class="hud-rate neutral">0/27 pays</span>
+        </div>
+      </div>
+    </div>
 
-  <main class="contenu">
-    <div class="hero">
-      <h1 class="titre">AGE OF CONFLICTS</h1>
-      <div class="separateur"><span class="losange"></span></div>
-      <p class="description">Jeu de stratégie et de gestion de territoire en ligne.</p>
+    <div class="hud-actions">
+      <div class="conn-pill" title="État de la synchronisation temps réel">
+        <span id="conn-dot" class="conn-dot offline"></span>
+        <span id="conn-label">Connexion</span>
+        <span class="conn-sep">·</span>
+        <span id="hud-players-count">0 joueur</span>
+      </div>
+      <button id="btn-toggle-chat" class="icon-btn chat-btn" title="Ouvrir le Chat (Général, Alliance, Privé)">
+        💬 <span class="btn-label">Chat</span>
+        <span id="chat-unread-badge" class="unread-badge hidden">0</span>
+      </button>
+      <button id="btn-open-settings" class="icon-btn" title="Configuration Supabase">⚙️</button>
+      <button id="btn-logout" class="icon-btn" title="Changer de joueur / pays">🚪</button>
+    </div>
+  </header>
+
+  <!-- ===== SCÈNE CARTE PLEIN ÉCRAN ===== -->
+  <main class="map-stage">
+    <div id="map-container" class="map-container"></div>
+
+    <!-- Bannière d'ordre militaire en cours -->
+    <div id="order-banner" class="order-banner hidden">
+      <span id="order-banner-text">Sélectionnez une cible</span>
+      <button id="btn-cancel-order" class="btn btn-xs btn-secondary">Annuler</button>
+    </div>
+
+    <!-- Barre d'outils tactique gauche -->
+    <nav class="left-rail" aria-label="Panneaux tactiques">
+      <button class="rail-btn" data-left-tab="economy" title="Économie & Infrastructures">
+        <span class="rail-icon">⚒️</span>
+        <span class="rail-label">Économie</span>
+      </button>
+      <button class="rail-btn" data-left-tab="diplomacy" title="Diplomatie, Guerres & Classement">
+        <span class="rail-icon">🤝</span>
+        <span class="rail-label">Diplomatie</span>
+      </button>
+      <button class="rail-btn" data-left-tab="logs" title="Chronique mondiale & Guerres">
+        <span class="rail-icon">📜</span>
+        <span class="rail-label">Chronique</span>
+      </button>
+    </nav>
+
+    <!-- Tiroir Gauche (Économie / Diplomatie / Chronique) -->
+    <aside id="left-drawer" class="drawer drawer-left hidden">
+      <div class="drawer-header">
+        <h2 id="left-drawer-title">Panneau</h2>
+        <button id="btn-close-left" class="close-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div id="left-drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- Tiroir Droit : Inspecteur de territoire -->
+    <aside id="territory-drawer" class="drawer drawer-right hidden">
+      <div class="drawer-header">
+        <h2>🗺️ Inspecteur de territoire</h2>
+        <button id="btn-close-territory" class="close-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div id="territory-drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- Tiroir Droit : Chat Temps Réel -->
+    <aside id="chat-drawer" class="drawer drawer-right hidden">
+      <div class="drawer-header">
+        <h2>💬 Communications</h2>
+        <button id="btn-close-chat" class="close-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="chat-tabs">
+        <button class="chat-tab active" data-chat-tab="general">Général</button>
+        <button class="chat-tab" data-chat-tab="alliance">Alliance</button>
+        <button class="chat-tab" data-chat-tab="dm">Privé</button>
+      </div>
+      <div id="chat-dm-bar" class="chat-dm-bar hidden">
+        <label for="chat-dm-select">Destinataire :</label>
+        <select id="chat-dm-select"></select>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <form id="chat-form" class="chat-form">
+        <input type="text" id="chat-input" maxlength="500" placeholder="Écrire un message..." autocomplete="off">
+        <button type="submit" class="btn btn-primary">Envoyer</button>
+      </form>
+    </aside>
+
+    <!-- Sélecteur de calques de carte (bas gauche) -->
+    <div class="map-layers" aria-label="Filtres de carte">
+      <button class="layer-btn active" data-map-layer="political">🗺️ Politique</button>
+      <button class="layer-btn" data-map-layer="resources">⚡ Ressources</button>
+      <button class="layer-btn" data-map-layer="diplomacy">⚔️ Diplomatie</button>
+    </div>
+
+    <!-- Contrôles de zoom (bas droite) -->
+    <div class="map-zoom-controls">
+      <button id="btn-zoom-in" class="zoom-btn" title="Zoomer">+</button>
+      <button id="btn-zoom-out" class="zoom-btn" title="Dézoomer">−</button>
+      <button id="btn-zoom-reset" class="zoom-btn" title="Recentrer la carte">⌖</button>
     </div>
   </main>
 
+  <!-- Infobulle dynamique de carte -->
+  <div id="map-tooltip" class="map-tooltip" role="tooltip"></div>
+
+  <!-- ===== MODALE : REJOINDRE / CHOISIR UN PAYS ===== -->
+  <div id="join-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-brand">
+        <span class="brand-emblem">⚔️</span>
+        <div>
+          <h2>AGE OF CONFLICTS</h2>
+          <p class="muted-small">Grande Stratégie Multijoueur — 100% Joueurs Humains</p>
+        </div>
+      </div>
+
+      <form id="join-form" class="modal-form">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="join-username">Votre pseudo</label>
+            <input type="text" id="join-username" required minlength="2" maxlength="24" placeholder="Ex: GénéralValkor">
+          </div>
+          <div class="field">
+            <label for="join-pin">Code PIN (pour reprendre votre partie)</label>
+            <input type="password" id="join-pin" maxlength="12" placeholder="Ex: 1234">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="join-territory">Pays de départ (territoires disponibles)</label>
+          <select id="join-territory"></select>
+        </div>
+
+        <div class="field">
+          <label for="join-country-name">Nom personnalisé de votre nation (optionnel)</label>
+          <input type="text" id="join-country-name" maxlength="32" placeholder="Laissez vide pour garder le nom du pays">
+        </div>
+
+        <div class="field">
+          <label>Couleur de votre empire</label>
+          <div id="color-picker" class="swatch-grid"></div>
+        </div>
+
+        <div class="field">
+          <label>Emblème / Drapeau</label>
+          <div id="flag-picker" class="swatch-grid"></div>
+        </div>
+
+        <p class="muted-small">Déjà inscrit ? Entrez simplement votre pseudo et votre code PIN pour retrouver votre pays et vos ressources.</p>
+
+        <button type="submit" id="btn-join-submit" class="btn btn-primary full-width">Prendre le commandement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODALE : CONFIGURATION SUPABASE (100% GRATUIT) ===== -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ Connexion Serveur Gratuit (Supabase)</h2>
+        <button id="btn-close-setup" class="close-btn">✕</button>
+      </div>
+      <p class="muted-small">
+        Ce jeu fonctionne à <strong>0€</strong> sur GitHub Pages avec un projet <strong>Supabase Free Tier</strong> :
+      </p>
+      <ol class="setup-steps">
+        <li>Créez un projet gratuit sur <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>.</li>
+        <li>Copiez le contenu de <code>supabase/schema.sql</code> dans <strong>SQL Editor → Run</strong>.</li>
+        <li>Dans <strong>Project Settings → API</strong>, copiez votre <em>Project URL</em> et votre clé <em>anon public</em> ci-dessous (ou dans <code>js/config.js</code> pour tous vos joueurs).</li>
+      </ol>
+      <form id="setup-form" class="modal-form">
+        <div class="field">
+          <label for="setup-url">Supabase Project URL</label>
+          <input type="url" id="setup-url" required placeholder="https://votre-projet.supabase.co">
+        </div>
+        <div class="field">
+          <label for="setup-key">Supabase Anon Public Key</label>
+          <input type="text" id="setup-key" required placeholder="eyJhbGciOiJIUzI1NiIs...">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Connecter le serveur</button>
+          <button type="button" id="btn-reset-setup" class="btn btn-secondary">Réinitialiser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODALE : ORDRE MILITAIRE (ATTAQUE / DÉPLACEMENT) ===== -->
+  <div id="order-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="order-modal-title">Ordre militaire</h3>
+        <button id="btn-close-order-modal" class="close-btn">✕</button>
+      </div>
+      <div class="modal-form">
+        <div class="field">
+          <label for="order-amount">Effectifs engagés : <strong id="order-amount-label">10</strong></label>
+          <input type="range" id="order-amount" min="1" max="50" value="10">
+        </div>
+        <div id="order-details" class="info-box"></div>
+        <button id="btn-confirm-order" class="btn btn-danger full-width">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALE : ENVOI DE RESSOURCES (COMMERCE) ===== -->
+  <div id="trade-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="trade-modal-title">Envoyer des ressources</h3>
+        <button id="btn-close-trade-modal" class="close-btn">✕</button>
+      </div>
+      <div class="modal-form">
+        <div class="field">
+          <label for="trade-resource">Ressource</label>
+          <select id="trade-resource">
+            <option value="energy">⚡ Énergie</option>
+            <option value="food">🌾 Nourriture</option>
+            <option value="materials">🧱 Matériaux</option>
+            <option value="gold">💰 Or</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="trade-amount">Quantité</label>
+          <input type="number" id="trade-amount" min="1" max="10000" value="50">
+        </div>
+        <button id="btn-confirm-trade" class="btn btn-primary full-width">Envoyer le convoi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
