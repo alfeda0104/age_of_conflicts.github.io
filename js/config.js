@@ -6,8 +6,8 @@
  * se connectent automatiquement au même monde multijoueur.
  */
 
-export const DEFAULT_SUPABASE_URL = '';
-export const DEFAULT_SUPABASE_ANON_KEY = '';
+export const DEFAULT_SUPABASE_URL = 'https://pjxgdkisvtdyygvmkjeq.supabase.co/rest/v1/';
+export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_XNAipYqrzNV8fkSYIh4Y4A_lUmVID7Q';
 
 const STORAGE_URL_KEY = 'aoc_supabase_url';
 const STORAGE_KEY_KEY = 'aoc_supabase_anon_key';
